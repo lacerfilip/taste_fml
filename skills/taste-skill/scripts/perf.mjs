@@ -12,7 +12,9 @@
 
   Timing (long tasks, blocking time, FCP, LCP, layout shift) is the MEDIAN of --runs loads (default 3), with the spread
   printed, because one CPU sample is noise. Host CPU load is sampled before and after; a busy host (over 50%) is reported
-  and caps the timing verdicts at WARN. --json writes the result to the file named and nothing else.
+  and caps the timing verdicts at WARN. --json writes the result to the file named and nothing else. A local page with
+  a .taste-skill folder beside it (or one or two folders up) also gets .taste-skill/perf.json: the finish gate reads it,
+  and each FAIL there is a FAIL of the gate while the page and the files it loads are unchanged since the run.
 
   Reports PASS / WARN / FAIL per check against the budget in references/perf.md:
     bytes by type + total, requests, fonts (families, files), JS parsed, images (size attrs, lazy below the fold,
@@ -52,6 +54,7 @@ if (!pos.length) die('usage: perf.mjs <page.html | folder | url> [--profile <dir
 if (typeof WebSocket === 'undefined' || typeof fetch === 'undefined') die('Node 22 or later is needed (global WebSocket and fetch)');
 if (!widths.length) widths.push(1440, 390);
 const target = pos[0];
+const STARTED = Date.now();   // perf.json's time: a file changed after the run began makes the run stale
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 /* ---------------------------------------------------------------- budget */
@@ -354,7 +357,22 @@ function report(partial) {
   }
   console.log(`\nSUMMARY ${label}: ${fails} FAIL, ${warns} WARN` + (partial ? '  (PARTIAL: timed out)' : '') + (fails ? '  -> FAIL' : warns ? '  -> WARN' : '  -> PASS'));
   if (jsonOut) { try { fs.writeFileSync(jsonOut, JSON.stringify({ page: target, partial: !!partial, results }, null, 1)); } catch (e) { console.error('perf: could not write ' + jsonOut + ': ' + e.message); } }
+  remember(partial);
   return fails;
+}
+// the last run for the finish gate: .taste-skill/perf.json beside a local page (2.5.3: a layout shift of 0.569 FAILed
+// here, and the gate, which never read perf, said PASS)
+function remember(partial) {
+  if (/^https?:/.test(target) || !results.length) return;
+  try {
+    let page = path.resolve(target); if (fs.statSync(page).isDirectory()) page = path.join(page, 'index.html');
+    let d = path.dirname(page), dot = null;
+    for (let i = 0; i < 3 && !dot; i++) { const t = path.join(d, '.taste-skill'); if (fs.existsSync(t) && fs.statSync(t).isDirectory()) dot = t; const up = path.dirname(d); if (up === d) break; d = up; }
+    if (!dot) return;
+    const fails = results.flatMap(r => r.rows.filter(x => x.verdict === 'FAIL').map(x => ({ w: r.w, name: x.name, value: String(x.value), note: x.note || '' })));
+    const warns = results.reduce((a, r) => a + r.rows.filter(x => x.verdict === 'WARN').length, 0);
+    fs.writeFileSync(path.join(dot, 'perf.json'), JSON.stringify({ page, at: STARTED, widths: results.map(r => r.w), partial: !!partial, fails, warns }, null, 1));
+  } catch (e) { console.error('perf: could not write .taste-skill/perf.json: ' + e.message); }
 }
 
 /* ---------------------------------------------------------------- run */
@@ -379,12 +397,18 @@ const inProject = (p, name) => {
 };
 // a fresh profile folder per run (a reused one can still be locked by the Chrome just closed); removed once Chrome has exited
 // default profile folder: --profile, else $TASTE_SKILL_TMP/chrome/perf, else a folder under the system temp dir
-const profileBase = path.resolve(profileArg ? inProject(profileArg, 'perf') : (process.env.TASTE_SKILL_TMP ? path.join(process.env.TASTE_SKILL_TMP, 'chrome', 'perf') : path.join(os.tmpdir(), 'taste-skill-perf')));
+const exactProfile = process.env.TASTE_SKILL_CHROME_PROFILE;
+const profileBase = path.resolve(exactProfile || (profileArg ? inProject(profileArg, 'perf') : (process.env.TASTE_SKILL_TMP ? path.join(process.env.TASTE_SKILL_TMP, 'chrome', 'perf') : path.join(os.tmpdir(), 'taste-skill-perf'))));
 fs.mkdirSync(profileBase, { recursive: true });
-for (const d of fs.readdirSync(profileBase)) if (/^run-\d+$/.test(d)) { try { fs.rmSync(path.join(profileBase, d), { recursive: true, force: true }); } catch { /* another run, or locked */ } }
-const profile = path.join(profileBase, 'run-' + process.pid);
+// sweep only folders whose run has exited: run-<pid> of a live run is still that run's Chrome profile.
+// run-<own pid> is always stale (left by an earlier run whose PID was reused), so it is swept too.
+const alive = pid => { try { process.kill(pid, 0); return true; } catch (e) { return e.code === 'EPERM'; } };
+for (const d of exactProfile ? [] : fs.readdirSync(profileBase)) { const m = /^run-(\d+)$/.exec(d); if (m && (Number(m[1]) === process.pid || !alive(Number(m[1])))) { try { fs.rmSync(path.join(profileBase, d), { recursive: true, force: true }); } catch { /* locked */ } } }
+const profile = exactProfile ? profileBase : path.join(profileBase, 'run-' + process.pid);
 fs.mkdirSync(profile, { recursive: true });
 const portFile = path.join(profile, 'DevToolsActivePort');
+// if the sweep could not remove run-<own pid> (a file still locked), its old port file must not be read as this Chrome's
+try { fs.rmSync(portFile); } catch { /* none */ }
 const loadBefore = await hostLoad();
 const child = spawn(findChrome(), ['--headless=new', `--user-data-dir=${profile}`, '--remote-debugging-port=0', '--no-first-run', '--no-default-browser-check', '--disable-extensions',
   '--hide-scrollbars', '--mute-audio', '--disable-gpu', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--window-size=1440,900', 'about:blank'], { stdio: 'ignore', windowsHide: true });
@@ -424,7 +448,7 @@ try {
 } finally {
   clearTimeout(guard); kill(); if (srvObj) srvObj.srv.close();
   await Promise.race([exited, sleep(4000)]);
-  for (let i = 0; i < 8; i++) { try { fs.rmSync(profile, { recursive: true, force: true }); break; } catch { await sleep(500); } }
+  for (let i = 0; !exactProfile && i < 8; i++) { try { fs.rmSync(profile, { recursive: true, force: true }); break; } catch { await sleep(500); } }
 }
 loadAfter = await hostLoad(800);
 const load = Math.max(loadBefore, loadAfter);

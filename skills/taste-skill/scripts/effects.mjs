@@ -4,8 +4,8 @@
 
     node scripts/effects.mjs index                 scan assets/effects/<id>/meta.json into index.json
     node scripts/effects.mjs list [--json] [--on hero] [--palette dark] [--family light] [--quiet]
-    node scripts/effects.mjs pick --page tech|gaming|software --palette light|dark|colour --slots card,card,hero [--seed S]
-                                  [--history file.json] [--exclude a,b] [--quiet] [--tech-subject] [--json]
+    node scripts/effects.mjs pick --page <kind> --palette light|dark|colour --slots card,card,hero [--seed S]
+                                  [--history file.json] [--exclude a,b] [--quiet] [--tone t] [--tech-subject] [--json]
     node scripts/effects.mjs pick --page software --palette light --count 3 --on card [...]   (one kind of slot)
     node scripts/effects.mjs gallery [--palettes file]     write assets/effects/gallery.html and lab.html
     node scripts/effects.mjs publish [--out publish]       the gallery as one folder: index.html, system.css,
@@ -27,9 +27,13 @@
   meta "random": false (the dotted globe, the photo grade) are never dealt; name one in its slot when
   the content calls for it: --slots hero:dotted-globe,card,card (still refused on a kind or slot it is
   not made for, when named twice, or with an effect it avoids). Effects that list each other in
-  meta.avoidWith never share a page. --page is required (like moments.mjs): effects are dealt only on tech, gaming and
-  software pages (and a product with a technical subject: --page product --tech-subject); a place, shop, cafe, service
-  or other product page gets an empty deal (exit 0), so the caller places no effect (house rule: effects fit the trade). --quiet leaves out the focal grounds (meta "focal": true: a sphere,
+  meta.avoidWith never share a page. --page is required (like moments.mjs) and deals by fit: each effect
+  carries meta.tones, meta.intensity and meta.webgl, and the kind takes what moments.mjs FIT lists
+  (--tone narrows it to one tone of the brief). Tech, software and gaming take any effect that fits; a
+  place, service or product page takes no WebGL, so no effect is dealt there: the quiet treatments
+  (meta.treatment true: grain-gradient, soft-light-bars, line-engraving, film-light-leak, duotone-grade)
+  are shaders too, and naming one there stops. Only a treatment drawn without WebGL could reach those
+  kinds (one slot at most); none is in the kit yet. Pass --page tech for hardware. When none fits, the deal is empty (exit 0) and the caller places no effect. --quiet leaves out the focal grounds (meta "focal": true: a sphere,
   a beam, peaks), for slots that carry a big UI window, a screenshot or text.
 */
 import fs from 'node:fs';
@@ -39,7 +43,7 @@ import http from 'node:http';
 import { spawn, execFileSync } from 'node:child_process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { pick as dealEffects, filterEffects, SLOTS, KINDS } from '../assets/effects/pick.js';
-import { pageKind } from './moments.mjs';
+import { pageKind, fitsKind, FIT, TONES, INTENSITIES, writeHistory } from './moments.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const FX = path.join(ROOT, 'assets', 'effects');
@@ -88,7 +92,12 @@ function validateMeta(meta, folder) {
   for (const k of ['motion', 'cost']) if (!ENUMS[k].includes(meta[k])) errs.push(`meta.${k} must be one of ${ENUMS[k].join(', ')}`);
   // optional: random false = never dealt, only named (a literal subject); avoidWith = ids never on the same page;
   // focal true = a ground with its own subject (a sphere, a beam, peaks), left out by --quiet
-  for (const k of ['random', 'focal']) if (meta[k] != null && typeof meta[k] !== 'boolean') errs.push(`meta.${k} must be true or false`);
+  for (const k of ['random', 'focal', 'treatment']) if (meta[k] != null && typeof meta[k] !== 'boolean') errs.push(`meta.${k} must be true or false`);
+  // the fit fields (moments.mjs FIT): tones, intensity, webgl
+  if (!Array.isArray(meta.kinds) || !meta.kinds.length || meta.kinds.some(k => !Object.hasOwn(FIT,k))) errs.push('meta.kinds must list supported page kinds');
+  if (!Array.isArray(meta.tones) || !meta.tones.length || meta.tones.some(t => !TONES.includes(t))) errs.push(`meta.tones must list some of ${TONES.join(', ')}`);
+  if (!INTENSITIES.includes(meta.intensity)) errs.push(`meta.intensity must be one of ${INTENSITIES.join(', ')}`);
+  if (meta.webgl !== 0 && meta.webgl !== 1) errs.push('meta.webgl must be 0 or 1');
   for (const k of ['avoidWith', 'subjects']) {
     if (meta[k] != null && (!Array.isArray(meta[k]) || meta[k].some(v => typeof v !== 'string' || !v))) errs.push(`meta.${k} must be an array of strings`);
   }
@@ -187,7 +196,8 @@ function readHistory(file) {
   try {
     const h = JSON.parse(fs.readFileSync(file, 'utf8'));
     if (Array.isArray(h)) return { picks: h.map(x => (typeof x === 'string' ? { id: x } : x)) };
-    return { picks: Array.isArray(h.picks) ? h.picks : [] };
+    // the file is shared with start.mjs and moments.mjs (palettes, layout, moments, scenes, entrances): keep their keys
+    return { ...(h && typeof h === 'object' ? h : {}), picks: Array.isArray(h.picks) ? h.picks : [] };
   } catch (_) { return { picks: [] }; }
 }
 
@@ -196,16 +206,36 @@ async function pick(a) {
   // --palette is required: only effects made for the page's ground (meta.palettes) are dealt. The
   // dealing itself is assets/effects/pick.js, which the gallery runs in the browser too.
   if (!a.palette || a.palette === true) die('pick: pass --palette light, dark or colour (the kind of the page\'s ground)');
-  // the page's kind gates the deal: no shader for a cafe, a shop, a guesthouse or a service page (moments.mjs and backgrounds/pick.mjs refuse the same way)
+  // the page's kind deals by fit (moments.mjs FIT, references/effects-usage.md): every effect carries
+  // tones, an intensity and webgl; a kind without WebGL (place, service, product) is dealt no WebGL
+  // effect, the quiet treatments included. Hardware uses --page tech.
   const pgWord = a.page != null && a.page !== true ? a.page : a.type;
-  if (pgWord == null || pgWord === true) die('pick: pass --page tech|gaming|software (the page\'s kind). A place, shop, cafe or service page gets no effect; a product with a technical subject: --page product --tech-subject.');
+  if (pgWord == null || pgWord === true) die('pick: pass --page <kind> (tech, gaming, software, place, product or service).');
   const pg = pageKind(pgWord);
-  if (!pg.page && !(a['tech-subject'] && /^(product|tech-?product|hardware|device)$/i.test(String(pgWord)))) {
-    const why = String(pg.none).replace('moments are dealt only on', 'effects are dealt only on').replace('gets no moment', 'gets no effect');
+  if (!pg.page) die('pick: ' + pg.none);
+  const kind = pg.page;
+  const tone = a.tone != null && a.tone !== true ? String(a.tone).toLowerCase() : undefined;
+  const legacyTone = kind === 'product' && a['tech-subject'] && FIT.tech.tones.includes(tone);
+  if (tone && !FIT[kind].tones.includes(tone) && !legacyTone) die(`pick: --tone ${tone} is not a tone a ${kind} page takes (${FIT[kind].tones.join(', ')})`);
+  // 2.5.3: a kind without WebGL is dealt no WebGL at all, the quiet treatments included (they are shaders too): the
+  // plan's first line says "no WebGL" there, and a guesthouse and a linen shop dealt soft-light-bars FAILed effects-fit.
+  // Only a treatment drawn without WebGL (meta.webgl 0) could reach them; none is in the kit yet
+  const fitting = idx.effects.filter(e => fitsKind(e, kind, { tone }) && (FIT[kind].webgl || (e.treatment === true && !e.webgl)));
+  const namedGl = !FIT[kind].webgl && a.slots && a.slots !== true ? String(a.slots).split(',').map(s => s.split(':')[1]).filter(Boolean).find(id => (idx.effects.find(e => e.id === id) || {}).webgl) : null;
+  if (namedGl) die(`pick: ${namedGl} is a WebGL shader and a ${kind} page takes no WebGL (shader grounds and treatments are for tech, software and gaming, hardware uses --page tech)`);
+  if (!fitting.length) {
+    const why = `no effect fits a ${kind} page${tone ? ` in the ${tone} tone` : ''}${FIT[kind].webgl ? '' : ' (no WebGL there)'}: the page carries its photographs and moments`;
     console.error(why);
-    if (a.json) console.log(JSON.stringify({ seed: null, page: String(pgWord), picks: [], reason: why })); else console.log('no effect: ' + why);
+    if (a.json) console.log(JSON.stringify({ seed: null, page: kind, picks: [], reason: why })); else console.log('no effect: ' + why);
     return;
   }
+  if (!FIT[kind].webgl) {
+    const asked = a.slots && a.slots !== true ? String(a.slots).split(',').filter(Boolean).length : +(a.count || 1);
+    if (asked > 1) die(`pick: a ${kind} page takes one quiet treatment at most: pass one slot (--slots hero or --slots band); it may be ${fitting.map(e => e.id).join(', ')}`);
+    const named = a.slots && a.slots !== true && String(a.slots).includes(':') ? String(a.slots).split(':')[1] : null;
+    if (named && !fitting.some(e => e.id === named)) die(`pick: ${named} does not fit a ${kind} page: a ${kind} page takes only ${fitting.map(e => e.id).join(', ')} (quiet treatments, no tech-looking shader)`);
+  }
+  idx.effects = fitting;
   checkFilters(a, idx.effects);
   const slots = a.slots && a.slots !== true ? String(a.slots).split(',').map(s => s.trim()).filter(Boolean) : null;
   const hist = readHistory(a.history);
@@ -221,12 +251,11 @@ async function pick(a) {
   const { seed } = dealt;
   const out = dealt.picks.map(p => p.id);
   if (slots) for (let i = 0; i < slots.length; i++) slots[i] = dealt.slots[i]; // 'hero:dotted-globe' -> 'hero'
-  if (a.history) {
+  if (a.history && !a['no-record']) {
     const at = new Date().toISOString();
     hist.picks.push(...out.map(id => ({ id, at, seed })));
     hist.picks = hist.picks.slice(-500);
-    fs.mkdirSync(path.dirname(path.resolve(a.history)), { recursive: true });
-    fs.writeFileSync(a.history, JSON.stringify(hist, null, 1) + '\n');
+    writeHistory(a.history, hist);
   }
   if (a.json) console.log(JSON.stringify({ seed, picks: slots ? dealt.picks : out }));
   else if (slots) out.forEach((id, i) => console.log(`${String(i + 1).padStart(2)}. ${slots[i].padEnd(6)} ${id}${dealt.picks[i].named ? '  (named)' : ''}`));
@@ -553,7 +582,18 @@ async function perf(a) {
 
 const args = parseArgs(process.argv.slice(2));
 const cmd = args._[0];
-const commands = { index: () => buildIndex(), list, pick, gallery, publish, serve, shot, perf };
+function mountSettings(a) {
+  if (!a.settings) die('mount needs --settings <gradient JSON>');
+  const {effect, seed, palette, params, frame} = JSON.parse(fs.readFileSync(a.settings,'utf8'));
+  if (!/^[a-z][a-z0-9-]+$/.test(effect) || !palette || !params) die('expected show gradient settings');
+  const attr = value => String(value).replaceAll('&','&amp;').replaceAll("'","&#39;").replaceAll('<','&lt;').replaceAll('>','&gt;');
+  const attrs = "data-fx='" + attr(effect) + "' data-fx-seed='" + attr(seed) + "' data-fx-palette='" +
+    attr(JSON.stringify(palette)) + "' data-fx-params='" + attr(JSON.stringify(params)) + "'";
+  const geometry = frame ? " data-show-frame='" + attr(JSON.stringify(frame)) + "'" : '';
+  console.log('<div data-media-frame class="show-field"><div data-show-field data-fx-live aria-hidden="true" ' +
+    attrs + geometry + '></div></div>');
+}
+const commands = { mount: mountSettings, index: () => buildIndex(), list, pick, gallery, publish, serve, shot, perf };
 if (!commands[cmd]) {
   console.log(fs.readFileSync(fileURLToPath(import.meta.url), 'utf8').split('*/')[0].split('/*')[1].trim());
   process.exit(cmd ? 1 : 0);

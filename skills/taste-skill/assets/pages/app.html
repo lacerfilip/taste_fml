@@ -1,0 +1,1740 @@
+<!doctype html>
+<!-- Study this reference page for the order, widths and relationships between sections. Build a fresh composition for the client's material. -->
+<html data-temper="lively" lang="en" data-type="software" data-radius="sharp">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Offline walking notebook · Footnote</title>
+    <meta name="description" content="Offline walking notebook at Footnote." />
+    <meta name="page-type" content="software" />
+    <meta name="site-kind" content="software" />
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="../system.css" />
+    <style id="own-css">
+      :root {
+        --p-bg: #faf6ed;
+        --p-surface: #efe6d6;
+        --p-ink: #242922;
+        --p-accent: #865220;
+        --p-action: #865220;
+        --p-muted: #51554d;
+        --p-action-ink: #fff;
+      }
+
+      .layout-work {
+        color: var(--ink);
+        background: var(--bg);
+      }
+      .layout-work h2 {
+        max-width: 24ch;
+        text-wrap: balance;
+      }
+      .layout-work .intro {
+        max-width: 58ch;
+        margin-block: var(--s-4) var(--s-7);
+        color: var(--muted);
+        font-size: var(--t-lead);
+      }
+      .layout-work figure,
+      .layout-work dl,
+      .layout-work dd {
+        margin: 0;
+      }
+      .layout-work img {
+        display: block;
+        width: 100%;
+        height: auto;
+      }
+      .layout-work .line {
+        border-top: 1px solid var(--line);
+        padding-block: var(--s-4);
+      }
+      .layout-work .trio {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: var(--s-5);
+      }
+      .layout-work .pair {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: var(--s-6);
+      }
+      .layout-work .stage {
+        padding: var(--s-7);
+        background: var(--surface);
+      }
+      .layout-work .small {
+        font-size: var(--t-small);
+        color: var(--muted);
+      }
+      .layout-work figcaption {
+        padding-top: var(--s-3);
+        font-size: var(--t-small);
+      }
+      .layout-work .big {
+        font: var(--display-weight) var(--t-h1) / 1.06 var(--font-display);
+      }
+      .layout-work svg {
+        display: block;
+        width: 100%;
+        height: auto;
+      }
+      @media (max-width: 650px) {
+        .layout-work .pair,
+        .layout-work .trio {
+          grid-template-columns: 1fr;
+        }
+        .layout-work .stage {
+          padding: var(--s-5);
+        }
+        .layout-work .intro {
+          margin-bottom: var(--s-6);
+        }
+      }
+      #ridge-notebook .stage svg {
+        max-height: 55vh;
+      }
+      #ridge-notebook .stage {
+        padding: var(--s-5);
+      }
+      @media (max-width: 650px) {
+        #ridge-notebook dl {
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+          gap: var(--s-2);
+        }
+        #ridge-notebook dd {
+          font-size: var(--t-h3);
+        }
+      }
+      .walklog {
+        list-style: none;
+        padding: 0;
+        max-width: 65ch;
+      }
+      .walklog li {
+        display: grid;
+        grid-template-columns: 5em 1fr;
+        padding-block: var(--s-5);
+        border-top: 1px solid var(--line);
+      }
+      .walklog time {
+        font-variant-numeric: tabular-nums;
+        color: var(--muted);
+      }
+      #field-observations .wrap {
+        max-width: 68ch;
+      }
+      .walklog li {
+        position: relative;
+        padding-left: var(--s-5);
+        border-left: 1px solid var(--accent);
+      }
+      .walklog li:before {
+        content: "";
+        position: absolute;
+        left: -4px;
+        top: var(--s-6);
+        width: 7px;
+        height: 7px;
+        background: var(--accent);
+        border-radius: 50%;
+      }
+      .trail-plates img {
+        aspect-ratio: 4/5;
+        object-fit: cover;
+      }
+      .trail-plates .plate-label {
+        font-size: var(--t-body);
+      }
+      @media (max-width: 650px) {
+        .trail-plates img {
+          aspect-ratio: 16/9;
+        }
+      }
+      .paper-file {
+        width: 6em;
+        aspect-ratio: 4/5;
+        background: var(--surface);
+        border: 1px solid var(--line);
+        margin-bottom: var(--s-5);
+        display: grid;
+        align-content: end;
+        padding: var(--s-3);
+        font-weight: 600;
+      }
+      .paper-file {
+        width: 8em;
+        align-content: space-between;
+      }
+      .paper-file svg {
+        height: 4em;
+      }
+      .walk-quote {
+        max-width: 23ch;
+        margin: 0;
+        font:
+          400 var(--t-h2) / 1.2 Georgia,
+          serif;
+      }
+      .walk-quote footer {
+        margin-top: var(--s-5);
+        font: var(--t-small) / 1.4 var(--font-text);
+      }
+      #walk-extract .wrap {
+        max-width: 60ch;
+      }
+      .walk-quote {
+        max-width: 30ch;
+      }
+      #walk-extract h2 {
+        font-size: var(--t-card);
+      }
+      .ref-nav,
+      .ref-foot {
+        padding-block: var(--s-5);
+      }
+      .ref-nav .wrap,
+      .ref-foot .wrap {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--s-5);
+      }
+      .ref-nav a,
+      .ref-foot a {
+        color: inherit;
+        text-underline-offset: 0.2em;
+      }
+      .ref-nav .brand {
+        font-size: var(--t-h3);
+        text-decoration: none;
+        font-weight: 600;
+      }
+      .ref-nav nav {
+        display: flex;
+        gap: var(--s-5);
+      }
+      .ref-hero {
+        padding-block: var(--s-8);
+        min-height: 76svh;
+        display: grid;
+        align-content: center;
+      }
+      .ref-hero h1 {
+        max-width: 18ch;
+        text-wrap: balance;
+      }
+      .ref-hero p {
+        max-width: 48ch;
+        margin-block: var(--s-5);
+      }
+      .ref-hero .wrap {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        align-items: center;
+        gap: var(--s-7);
+      }
+      .ref-hero .hero-art {
+        min-width: 0;
+      }
+      .hero-art svg,
+      .hero-art img {
+        width: 100%;
+        display: block;
+      }
+      .hero-art img {
+        aspect-ratio: 4/5;
+        object-fit: cover;
+      }
+      .ref-hero .btn,
+      .ref-close .btn {
+        display: inline-flex;
+        align-items: center;
+        min-height: 44px;
+        padding: var(--s-3) var(--s-5);
+        background: var(--action);
+        color: var(--action-ink);
+        text-decoration: none;
+      }
+      .ref-page main > section:nth-child(3n + 1):not(.ref-hero) {
+        background: var(--surface);
+      }
+      .ref-close {
+        align-content: center;
+      }
+      .ref-close .wrap {
+        max-width: 64ch;
+      }
+      .ref-foot {
+        background: var(--ink);
+        color: var(--bg);
+      }
+      .ref-foot .wrap {
+        align-items: start;
+      }
+      .ref-foot nav {
+        display: grid;
+        gap: var(--s-2);
+      }
+      .ref-foot a {
+        font-size: var(--t-small);
+      }
+      .ref-foot small {
+        display: block;
+        margin-top: var(--s-5);
+      }
+      .skip-ref {
+        position: absolute;
+        left: var(--s-3);
+        background: var(--bg);
+        padding: var(--s-3);
+        transform: translateY(-140%);
+      }
+      .skip-ref:focus {
+        transform: none;
+      }
+      @media (max-width: 700px) {
+        .ref-hero .wrap {
+          grid-template-columns: 1fr;
+        }
+        .ref-hero {
+          padding-block: var(--s-7);
+        }
+        .hero-art img {
+          aspect-ratio: 3/2;
+        }
+        .ref-nav nav a:nth-child(2) {
+          display: none;
+        }
+        .ref-foot .wrap {
+          display: grid;
+          grid-template-columns: 1fr 1fr;
+        }
+        .ref-nav nav {
+          gap: var(--s-3);
+        }
+      }
+
+      .ref-page .ref-close .btn {
+        align-self: flex-start;
+      }
+      .ref-foot {
+        padding-block: var(--s-7);
+      }
+      .ref-foot a {
+        display: block;
+        min-height: 30px;
+      }
+      .ref-foot nav strong {
+        margin-bottom: var(--s-3);
+      }
+      .ref-page main > .ref-hero > .wrap {
+        display: grid;
+      }
+      .ref-hero .hero-art {
+        width: 100%;
+      }
+      .software-reference .ref-hero {
+        background: var(--ink);
+        color: var(--bg);
+      }
+      .software-reference .hero-art .stage {
+        color: var(--p-ink);
+      }
+      .software-reference .ref-hero .btn {
+        background: #c8d6b7;
+        color: #253122;
+      }
+      .app-reference .ref-hero .wrap {
+        grid-template-columns: 1fr 1.15fr;
+      }
+      .app-reference .hero-art {
+        border: 1px solid var(--line);
+        padding: var(--s-5);
+        background: var(--surface);
+        transform: rotate(-2deg);
+      }
+      .product-reference .ref-hero .wrap {
+        grid-template-columns: 2fr 3fr;
+      }
+      .product-reference .ref-hero {
+        background: var(--surface);
+      }
+      .product-reference .hero-art svg {
+        width: 100%;
+      }
+      .place-reference .ref-hero {
+        position: relative;
+        isolation: isolate;
+        min-height: 78svh;
+      }
+      .place-reference .ref-hero .hero-art {
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+      }
+      .place-reference .ref-hero .hero-art img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        object-position: center 45%;
+      }
+      .place-reference .ref-hero .wrap > div:first-child {
+        max-width: 46ch;
+        background: var(--bg);
+        padding: var(--s-6);
+      }
+      .place-reference :is(h1, h2, .brand) {
+        font-family: Georgia, serif;
+      }
+      @media (max-width: 700px) {
+        .ref-page main > .ref-hero > .wrap {
+          grid-template-columns: 1fr;
+        }
+        .ref-foot a {
+          min-height: 44px;
+        }
+        .place-reference .ref-hero {
+          align-content: end;
+        }
+        .place-reference .ref-hero .wrap > div:first-child {
+          padding: var(--s-5);
+        }
+      }
+
+      #failure-excerpt .wrap {
+        max-width: 84ch;
+      }
+      #failure-excerpt .excerpt {
+        margin: 0;
+      }
+      #runner-plans .wrap {
+        max-width: 58rem;
+      }
+      #runner-plans .big {
+        margin-top: var(--s-4);
+      }
+      #meter-portrait .meter-plate svg {
+        max-height: none;
+      }
+      #roast-notes .intro {
+        margin-bottom: var(--s-5);
+      }
+      #light-studies figure:nth-child(2) img {
+        object-position: 54% center;
+      }
+      @media (max-width: 650px) {
+        #walk-export .line {
+          display: grid;
+          grid-template-columns: 5em 1fr;
+          column-gap: var(--s-4);
+          align-content: center;
+        }
+        #walk-export .paper-file {
+          grid-row: span 2;
+          width: 5em;
+          margin: 0;
+        }
+        #walk-export .line p {
+          grid-column: 2;
+        }
+      }
+      .credit-line {
+        display: block;
+        font-size: var(--t-label);
+        padding: var(--s-4) var(--gut);
+        color: inherit;
+      }
+
+      .ref-page #proof .wrap {
+        max-width: 74ch;
+      }
+      .ref-page .ref-hero p {
+        color: inherit;
+      }
+      .ref-page .ref-hero .wrap {
+        height: auto;
+      }
+      .ref-page .ref-hero .hero-art p {
+        color: var(--ink);
+      }
+      .ref-page .hero-art {
+        transform: none;
+      }
+      .ref-foot .credit-line {
+        margin-top: var(--s-5);
+      }
+      .ref-page .ref-hero .btn {
+        min-height: 44px;
+      }
+      .ref-page .ref-nav nav a {
+        display: inline-flex;
+        align-items: center;
+        min-height: 44px;
+      }
+      .app-reference .notebook-cover {
+        padding: 0;
+        background: var(--bg);
+      }
+      .field-print {
+        display: flex;
+        gap: var(--s-3);
+        align-items: baseline;
+        justify-content: space-between;
+        padding: var(--s-4);
+        font-size: var(--t-small);
+      }
+      .notebook-cover img {
+        aspect-ratio: 2.1;
+        object-fit: cover;
+      }
+      #story svg {
+        max-height: 36vh;
+      }
+
+      .ref-page .ref-nav {
+        position: absolute;
+        inset: 0 0 auto;
+        height: var(--nav);
+        padding: 0;
+        z-index: 5;
+        background: var(--bg);
+      }
+      .ref-page .ref-nav .wrap {
+        height: 100%;
+      }
+      .ref-page main > .ref-hero {
+        min-height: 100svh;
+        box-sizing: border-box;
+        padding-block: calc(var(--nav) + var(--s-6)) var(--s-6);
+      }
+      .ref-page main > .ref-hero > .wrap {
+        display: grid;
+        grid-template-columns: repeat(12, minmax(0, 1fr));
+        gap: var(--s-5) var(--gutter);
+      }
+      .ref-page .ref-hero .wrap > div:first-child {
+        grid-column: 1 / span 5;
+      }
+      .ref-page .ref-hero .hero-art {
+        grid-column: 7/-1;
+      }
+      .ref-page main > .ref-close > .wrap {
+        max-width: var(--container);
+        display: grid;
+        grid-template-columns: repeat(12, minmax(0, 1fr));
+        column-gap: var(--gutter);
+      }
+      .ref-page .ref-close .wrap > * {
+        grid-column: 4 / span 6;
+        justify-self: start;
+      }
+      .ref-page .ref-foot .wrap {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: var(--s-5) var(--gutter);
+      }
+      .ref-page .ref-foot nav {
+        min-width: 0;
+      }
+      .place-reference .ref-hero .hero__bg {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        object-position: 50% 50%;
+        z-index: -1;
+      }
+      @media (max-width: 700px) {
+        .ref-page .ref-hero .wrap > div:first-child,
+        .ref-page .ref-hero .hero-art,
+        .ref-page .ref-close .wrap > * {
+          grid-column: 1/-1;
+        }
+        .ref-page .ref-foot .wrap {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+        .ref-page main > .ref-hero {
+          padding-top: calc(var(--nav) + var(--s-4));
+        }
+      }
+
+      [data-own="scale"] .wrap > h2 + .t-lead {
+        margin-top: var(--s-4);
+      }
+      [data-own="scale"] .wrap > .t-lead + * {
+        margin-top: var(--head-gap);
+      }
+      [data-own="scale"] .thermometer {
+        padding: var(--s-6);
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: var(--r-md);
+        font-variant-numeric: tabular-nums;
+      }
+      [data-own="scale"] .ruler svg {
+        width: 100%;
+        height: var(--s-7);
+        overflow: visible;
+      }
+      [data-own="scale"] .ruler path {
+        fill: none;
+        stroke: var(--ink);
+        stroke-width: 1px;
+        vector-effect: non-scaling-stroke;
+      }
+      [data-own="scale"] .points {
+        display: grid;
+        grid-template-columns: 1fr 2fr 2fr 2fr 1fr;
+      }
+      [data-own="scale"] .points li {
+        display: grid;
+        grid-template-rows: auto 1fr;
+        gap: var(--s-1);
+        align-items: start;
+        text-align: center;
+        justify-items: center;
+      }
+      [data-own="scale"] .points li:first-child {
+        text-align: left;
+        justify-items: start;
+      }
+      [data-own="scale"] .points li:last-child {
+        text-align: right;
+        justify-items: end;
+      }
+      [data-own="scale"] .points strong {
+        font-weight: 500;
+        font-size: var(--t-h3);
+        white-space: nowrap;
+      }
+      [data-own="scale"] figcaption {
+        color: var(--muted);
+        font-size: var(--t-small);
+        margin-top: var(--s-6);
+      }
+      @media (max-width: 639px) {
+        [data-own="scale"] .thermometer {
+          padding: var(--s-4);
+        }
+        [data-own="scale"] .points strong {
+          font-size: var(--t-small);
+        }
+        [data-own="scale"] .points {
+          grid-template-columns:
+            minmax(0, 1fr) repeat(3, minmax(0, 2fr))
+            minmax(0, 1fr);
+        }
+        [data-own="scale"] .points span {
+          font-size: var(--t-small);
+          line-height: 1.3;
+        }
+        [data-own="scale"] .ruler svg {
+          height: var(--s-6);
+        }
+      }
+      .app-reference .ref-hero {
+        background: #eee1ca;
+      }
+      @media (max-width: 700px) {
+        .app-reference main > .ref-hero > .wrap {
+          align-content: center;
+          row-gap: var(--s-6);
+        }
+      }
+
+      .ref-page main > section[data-width="narrow"] > .wrap,
+      .ref-page main > #runner-plans > .wrap {
+        max-width: var(--container);
+      }
+      .ref-page .reading-column {
+        max-width: min(100%, 72ch);
+      }
+      .ref-page main > .ref-close > .wrap {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: var(--s-6);
+      }
+      .ref-page .ref-close .reading-column {
+        flex: 1;
+      }
+      .ref-page .closing-mark {
+        width: clamp(85px, 17%, 200px);
+        height: auto;
+        color: var(--accent);
+      }
+      .ref-page .ref-foot .wrap {
+        display: block;
+      }
+      .ref-page .foot-groups {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: var(--gutter);
+        margin-top: var(--s-5);
+      }
+      .ref-page :focus-visible {
+        outline: 3px solid currentColor;
+        outline-offset: 3px;
+      }
+      .ref-page .ref-hero a:focus-visible {
+        outline: 3px solid var(--ink);
+        box-shadow: 0 0 0 6px var(--bg);
+      }
+      @media (max-width: 700px) {
+        .ref-page main > .ref-close > .wrap {
+          display: block;
+        }
+        .ref-page .closing-mark {
+          width: 72px;
+          margin-top: 20px;
+        }
+        .ref-page .foot-groups {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+      }
+      .ref-page .ref-foot .credit-line {
+        grid-column: 1/-1;
+        width: auto;
+        margin-inline: 0;
+      }
+      #main > section[data-width="narrow"] > .wrap {
+        max-width: var(--container);
+      }
+      #main > .ref-close > .wrap {
+        flex-direction: row;
+      }
+      .ref-page .skip-ref:not(:focus-visible) {
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        clip-path: inset(50%);
+        overflow: hidden;
+      }
+      .ref-page .skip-ref {
+        left: max(var(--gut), calc((100% - var(--container)) / 2));
+      }
+      #main .ref-hero .wrap > .hero__grid {
+        display: grid;
+        grid-template-columns: repeat(12, minmax(0, 1fr));
+        grid-column: 1/-1;
+        gap: var(--s-6) var(--gutter);
+        align-items: center;
+        width: 100%;
+      }
+      #main .hero__grid > .hero__text {
+        grid-column: 1 / span 5;
+      }
+      #main .hero__grid > .hero-art {
+        grid-column: 7/-1;
+      }
+      #main .intro {
+        color: var(--ink);
+      }
+      @media (max-width: 700px) {
+        #main .ref-hero .wrap > .hero__grid {
+          grid-template-columns: 1fr;
+        }
+        #main .hero__grid > .hero-art,
+        #main .hero__grid > .hero__text {
+          grid-column: 1;
+        }
+        #main .ref-close .btn {
+          width: 100%;
+          justify-content: center;
+        }
+        .ref-page .closing-mark {
+          width: calc((100% - 3 * var(--gutter)) / 4);
+        }
+      }
+      #main #walk-extract h2 {
+        font-size: var(--t-h2);
+      }
+      #main #ridge-notebook .big {
+        font-size: var(--t-h2);
+      }
+      .plate-title {
+        font: var(--display-weight) var(--t-body) / 1.3 var(--font-display);
+        margin-bottom: var(--s-3);
+      }
+      .ref-page .layout-work .plate-label {
+        padding: 0 0 var(--s-3);
+        font-size: var(--t-small);
+        color: var(--ink);
+      }
+      .ref-page .layout-work .big {
+        line-height: 1.22;
+      }
+      .ref-page #proof .big {
+        margin-block: var(--s-3) var(--s-2);
+      }
+      .ref-page #proof .big {
+        font-size: var(--t-h2);
+      }
+      .ref-page .ref-foot .credit-line {
+        padding-inline: 0;
+      }
+      .ref-page a:focus-visible,
+      .ref-page button:focus-visible {
+        outline: 3px solid #151a17;
+        outline-offset: 3px;
+        box-shadow: 0 0 0 6px #fff;
+      }
+      @media (min-width: 701px) {
+        .ref-page .closing-mark {
+          width: calc((100% + var(--gutter)) / 6 - var(--gutter));
+        }
+      }
+      #walk-extract .gate-sketch {
+        width: min(200px, 55%);
+        margin: 0 0 var(--s-4);
+        color: var(--accent);
+      }
+      @media (min-width: 701px) {
+        #field-observations .reading-column {
+          max-width: calc((100% + var(--gutter)) * 7 / 12 - var(--gutter));
+          width: 100%;
+        }
+        #field-observations .walklog {
+          width: 100%;
+          max-width: none;
+        }
+      }
+      @media (max-width: 700px) {
+        #main > #close > .wrap {
+          display: block;
+        }
+        #close .reading-column,
+        #close .reading-column > .btn {
+          width: 100%;
+          max-width: none;
+          box-sizing: border-box;
+        }
+      }
+    </style>
+    <style id="view-composition">
+      .ts-device {
+        position: relative;
+        display: block;
+        width: min(100%, 440px);
+        aspect-ratio: 440 / 320;
+        margin: 0;
+        isolation: isolate;
+      }
+      .ts-device::before {
+        content: '';
+        position: absolute;
+        inset: 0 0% 0%;
+        border-radius: 4.3182% / 5.9375%;
+        box-shadow:
+          0 8px 9px -8px #27292988,
+          0 20px 26px -22px #27292960;
+        z-index: -2;
+      }
+      .ts-device::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        background: url('data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20440%20320%22%20aria-hidden%3D%22true%22%3E%3Crect%20x%3D%220%22%20y%3D%220%22%20width%3D%22440%22%20height%3D%22320%22%20rx%3D%2219%22%20fill%3D%22%23404549%22%2F%3E%3Crect%20x%3D%221%22%20y%3D%221%22%20width%3D%22438%22%20height%3D%22318%22%20rx%3D%2218%22%20fill%3D%22%2317191b%22%2F%3E%3Ccircle%20cx%3D%22220%22%20cy%3D%224.5%22%20r%3D%221.65%22%20fill%3D%22%2373797c%22%2F%3E%3Cpath%20d%3D%22M19%209H421q10%200%2010%2010v282q0%2010%20-10%2010H19q-10%200%20-10%20-10V19q0%20-10%2010%20-10Z%22%20fill%3D%22%23ffffff%22%2F%3E%3C%2Fsvg%3E')
+          center / contain no-repeat;
+      }
+      .ts-device > .device-screen {
+        position: absolute;
+        box-sizing: border-box;
+        overflow: hidden;
+        left: 2.0455%;
+        top: 2.8125%;
+        width: 95.9091%;
+        height: 94.375%;
+        border-radius: 2.3697% 2.3697% 2.3697% 2.3697% / 3.3113% 3.3113% 3.3113% 3.3113%;
+        background: #ffffff;
+        color: #22262a;
+      }
+      .ts-device > .device-screen > :is(img, video) {
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+      :root {
+        --p-bg: #fffaf0;
+        --p-surface: #e2ecd4;
+        --p-ink: #20382c;
+        --p-accent: #1c6543;
+        --p-action: #214531;
+        --p-muted: #475a4d;
+      }
+      .app-reference #main > #opening {
+        background: #ffad65;
+        color: #202f23;
+        height: auto;
+        max-height: none;
+        overflow: visible;
+      }
+      .app-reference #opening .hero__grid {
+        display: block;
+      }
+      .app-reference #opening .hero__text {
+        max-width: 950px;
+      }
+      .app-reference #opening h1 {
+        max-width: 15ch;
+        font-size: clamp(48px, 6.8vw, 102px);
+        letter-spacing: -0.055em;
+      }
+      .app-reference #opening .hero-art {
+        width: 100%;
+        max-width: none;
+        height: auto;
+        background: transparent;
+        padding: 0;
+        margin-top: 32px;
+      }
+      .walking-device .ts-device {
+        width: 100%;
+        aspect-ratio: auto;
+        background: #26392f;
+        padding: 12px;
+        border-radius: 32px;
+      }
+      .walking-device .device-screen {
+        position: relative;
+        inset: auto;
+        width: 100%;
+        height: auto;
+        min-height: 480px;
+        border-radius: 22px;
+        background: #fffdf6;
+        color: #233629;
+        font: 16px/1.4 system-ui;
+        text-align: left;
+      }
+      .walking-device header,
+      .walk-tools {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 16px 24px;
+      }
+      .walking-device header {
+        background: #234a35;
+        color: #fff;
+      }
+      .walk-workspace {
+        display: grid;
+        grid-template-columns: 32% 1fr;
+      }
+      .route-list {
+        padding: 24px;
+      }
+      .route-list > strong,
+      .walk-detail strong {
+        display: block;
+        font-size: clamp(22px, 2.6vw, 40px);
+        letter-spacing: -0.045em;
+      }
+      .route-list ol {
+        padding: 0;
+        list-style-position: inside;
+      }
+      .route-list li {
+        padding: 7px 12px;
+        margin: 3px 0;
+        border-radius: 8px;
+      }
+      .route-list .selected {
+        background: #d4e8bd;
+      }
+      .route-sheet {
+        background: #e5f0d6;
+      }
+      .route-sheet > svg {
+        display: block;
+        width: 100%;
+        max-height: 340px;
+        background: #d6edb8;
+      }
+      .walk-detail {
+        padding: 16px 24px;
+        display: grid;
+        grid-template-columns: 1fr 36%;
+        align-items: center;
+        gap: 16px;
+      }
+      .walk-detail svg {
+        width: 100%;
+      }
+      .app-reference #main #trail-editions {
+        background: #c7df92;
+        border-radius: clamp(28px, 5vw, 78px);
+      }
+      .app-reference #main .reading-column {
+        margin-inline: auto;
+        width: 100%;
+        max-width: 720px;
+      }
+      .app-reference #main #proof .reading-column {
+        max-width: none;
+      }
+      @media (max-width: 700px) {
+        .walking-device .ts-device {
+          padding: 6px;
+          border-radius: 18px;
+        }
+        .walking-device .device-screen {
+          border-radius: 12px;
+        }
+        .walk-workspace {
+          display: flex;
+          flex-direction: column-reverse;
+        }
+        .walk-detail {
+          padding: 12px;
+        }
+        .route-list {
+          padding: 12px;
+        }
+        .route-list ol {
+          display: grid;
+          grid-template-columns: 1fr 1fr;
+        }
+        .route-list li {
+          padding: 6px;
+          font-size: 14px;
+        }
+      }
+
+      @media (min-width: 701px) {
+        #walk-extract .reading-column {
+          display: grid;
+          grid-template-columns: 7fr 4.6fr;
+          grid-template-rows: auto auto 1fr;
+          column-gap: var(--gutter);
+          width: 100%;
+          max-width: none;
+        }
+        #walk-extract .gate-sketch {
+          grid-column: 1;
+          grid-row: 1/4;
+          width: 100%;
+          height: 100%;
+          min-height: 360px;
+          max-width: none;
+          background: #d7ecbe;
+          border-radius: 24px;
+        }
+        #walk-extract .reading-column > :not(svg) {
+          grid-column: 2;
+        }
+      }
+      @media (max-width: 700px) {
+        #walk-extract .gate-sketch {
+          width: 100%;
+          height: auto;
+          max-width: none;
+        }
+      }
+      @media (min-width: 1100px) {
+        #main #opening .wrap > .hero__grid {
+          display: grid;
+          grid-template-columns: minmax(0, 0.4fr) minmax(880px, 1fr);
+          gap: 32px;
+        }
+        #main #opening .hero__text {
+          grid-column: 1;
+        }
+        #main #opening .walking-device {
+          grid-column: 2;
+        }
+        #main #opening h1 {
+          font-size: clamp(54px, 4.8vw, 78px);
+        }
+      }
+      @media (min-width: 701px) and (max-width: 1099px) {
+        #main #opening .wrap > .hero__grid {
+          display: block;
+        }
+      }
+      #main #walk-extract .reading-column {
+        max-width: none;
+      }
+      #main #opening {
+        background: #ffaa57;
+      }
+      #main #trail-editions {
+        background: #bdde85;
+      }
+      #main #field-observations .reading-column {
+        max-width: 680px;
+      }
+      #main #story .thermometer {
+        min-height: 360px;
+        display: grid;
+        align-content: center;
+      }
+      #main #story .ruler svg {
+        height: 90px;
+      }
+
+      #main #close > .wrap {
+        display: block;
+      }
+      #main #close .reading-column {
+        display: grid;
+        width: 100%;
+        max-width: none;
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 12px 40px;
+        align-items: center;
+      }
+      #main #close .reading-column h2 {
+        grid-column: 1;
+        margin: 0;
+      }
+      #main #close .reading-column p {
+        grid-column: 1;
+        margin: 0;
+      }
+      #main #close .reading-column .btn {
+        grid-column: 2;
+        grid-row: 1 / span 2;
+        margin: 0;
+        width: auto;
+      }
+      @media (max-width: 700px) {
+        #main #close .reading-column {
+          display: block;
+        }
+        #main #close .reading-column p {
+          margin-block: 12px 20px;
+        }
+      }
+
+      #main #opening .walk-detail svg text {
+        display: none;
+      }
+      #main #opening .walking-device {
+        margin-block: 20px -32px;
+      }
+      #main #trail-editions {
+        overflow: hidden;
+      }
+      #main #trail-editions img {
+        border-radius: 24px;
+      }
+      #main #close {
+        background: #dcecbd;
+      }
+      @media (max-width: 700px) {
+        #main #opening .walking-device {
+          margin-block: 24px 0;
+        }
+      }
+
+      @media (min-width: 1100px) {
+        #main #opening .wrap > .hero__grid {
+          grid-template-columns: repeat(12, minmax(0, 1fr));
+          align-items: start;
+          gap: var(--gutter);
+        }
+        #main #opening .hero__text {
+          grid-column: 1 / span 3;
+        }
+        #main #opening .walking-device {
+          grid-column: 4/-1;
+          margin-block: 0;
+        }
+      }
+    </style>
+  <style>#main #close .btn {display:inline-flex;align-items:center;justify-content:center;gap:.65em}</style>
+  </head>
+  <body class="ref-page app-reference">
+    <header class="nav ref-nav">
+      <a class="skip-ref" href="#main">Skip to content</a>
+      <div class="wrap">
+        <a class="brand" href="#main">Footnote</a>
+        <nav aria-label="Main">
+          <a href="#walk-extract">Field note</a
+          ><a href="#story">Route distances</a>
+        </nav>
+      </div>
+    </header>
+    <main id="main">
+      <section
+        class="hero hero--peek ref-hero layout-work"
+        data-enter="still"
+        aria-labelledby="hero-title"
+        id="opening"
+        data-family="hero"
+        data-width="content"
+      >
+        <div class="wrap">
+          <div class="hero-text hero__grid grid">
+            <div class="hero__text">
+              <h1 id="hero-title">A notebook for the way back.</h1>
+              <p>Follow the 6.4 km sample walk, mark a turning and keep the notes with the map. Saved walks open offline.</p>
+              <a class="btn" href="#ridge-notebook">Open a sample walk</a>
+            </div>
+            <div class="hero-art walking-device">
+              <figure class="ts-device app-frame" data-ui>
+                <div class="device-screen">
+                  <header><strong>Footnote</strong><span>Example</span></header>
+                  <div class="walk-workspace">
+                    <div class="route-list">
+                      <strong>Quarry Ridge</strong><span>Saved offline</span>
+                      <ol>
+                        <li>Quarry gate</li>
+                        <li>Coppice</li>
+                        <li>Beech hollow</li>
+                        <li>Stone steps</li>
+                        <li class="selected">Upper stile</li>
+                        <li>Grass fork</li>
+                        <li>Ridge path</li>
+                      </ol>
+                    </div>
+                    <div class="route-sheet">
+                      <div class="walk-tools"><strong>Route map</strong><span>6.4 km</span></div>
+                      <svg
+                        viewBox="0 0 470 260"
+                        role="img"
+                        aria-label="Quarry Ridge route from the gate to the ridge path"
+                      >
+                        <rect width="470" height="260" fill="#d6edb8" />
+                        <g fill="none" stroke="#8eb991" stroke-width="1.5">
+                          <path d="M-60 -78 C100 -178 145 63 260 -16 S390 -94 520 -70" />
+                          <path d="M-60 -65 C100 -165 145 75 260 -2 S390 -85 520 -55" />
+                          <path d="M-60 -52 C100 -152 145 87 260 12 S390 -76 520 -40" />
+                          <path d="M-60 -39 C100 -139 145 99 260 26 S390 -67 520 -25" />
+                          <path d="M-60 -26 C100 -126 145 111 260 40 S390 -58 520 -10" />
+                          <path d="M-60 -13 C100 -113 145 123 260 54 S390 -49 520 5" />
+                          <path d="M-60 0 C100 -100 145 135 260 68 S390 -40 520 20" />
+                          <path d="M-60 13 C100 -87 145 147 260 82 S390 -31 520 35" />
+                          <path d="M-60 26 C100 -74 145 159 260 96 S390 -22 520 50" />
+                          <path d="M-60 39 C100 -61 145 171 260 110 S390 -13 520 65" />
+                          <path d="M-60 52 C100 -48 145 183 260 124 S390 -4 520 80" />
+                          <path d="M-60 65 C100 -35 145 195 260 138 S390 5 520 95" />
+                          <path d="M-60 78 C100 -22 145 207 260 152 S390 14 520 110" />
+                          <path d="M-60 91 C100 -9 145 219 260 166 S390 23 520 125" />
+                          <path d="M-60 104 C100 4 145 231 260 180 S390 32 520 140" />
+                          <path d="M-60 117 C100 17 145 243 260 194 S390 41 520 155" />
+                          <path d="M-60 130 C100 30 145 255 260 208 S390 50 520 170" />
+                          <path d="M-60 143 C100 43 145 267 260 222 S390 59 520 185" />
+                          <path d="M-60 156 C100 56 145 279 260 236 S390 68 520 200" />
+                          <path d="M-60 169 C100 69 145 291 260 250 S390 77 520 215" />
+                          <path d="M-60 182 C100 82 145 303 260 264 S390 86 520 230" />
+                          <path d="M-60 195 C100 95 145 315 260 278 S390 95 520 245" />
+                          <path d="M-60 208 C100 108 145 327 260 292 S390 104 520 260" />
+                          <path d="M-60 221 C100 121 145 339 260 306 S390 113 520 275" />
+                          <path d="M-60 234 C100 134 145 351 260 320 S390 122 520 290" />
+                          <path d="M-60 247 C100 147 145 363 260 334 S390 131 520 305" />
+                          <path d="M-60 260 C100 160 145 375 260 348 S390 140 520 320" />
+                          <path d="M-60 273 C100 173 145 387 260 362 S390 149 520 335" />
+                        </g>
+                        <path
+                          d="M410 -20 Q320 50 385 132 T310 285"
+                          fill="none"
+                          stroke="#78bfc4"
+                          stroke-width="18"
+                        />
+                        <path
+                          d="M56 214 L100 170 164 181 214 122 234 134 280 84 348 57"
+                          fill="none"
+                          stroke="#fff"
+                          stroke-width="12"
+                          stroke-linejoin="round"
+                        />
+                        <path
+                          d="M56 214 L100 170 164 181 214 122 234 134 280 84 348 57"
+                          fill="none"
+                          stroke="#264b34"
+                          stroke-width="6"
+                          stroke-linejoin="round"
+                        />
+                        <g fill="#254b34" font-family="system-ui" font-size="19" font-weight="600">
+                          <text x="28" y="244">Quarry gate</text>
+                          <text x="223" y="148">Upper stile</text>
+                          <text x="260" y="35">Ridge path</text>
+                        </g>
+                        <g fill="#ffad59" stroke="#254b34" stroke-width="3">
+                          <circle cx="56" cy="214" r="8" />
+                          <circle cx="214" cy="122" r="7" />
+                          <circle cx="348" cy="57" r="8" />
+                        </g>
+                      </svg>
+                      <div class="walk-detail">
+                        <div>
+                          <strong>Upper stile</strong>
+                          <p>Cross the stile. Follow the grass path.</p>
+                        </div>
+                        <svg
+                          xmlns="http://www.w3.org/2000/svg"
+                          viewBox="0 0 352 138"
+                          role="img"
+                          aria-label="Quarry Ridge elevation profile"
+                        >
+                          <title>Quarry Ridge elevation profile</title>
+                          <desc>1: 24 m, 2: 50 m, 3: 82 m, 4: 130 m, 5: 176 m, 6: 210 m, 7: 182 m, 8: 159 m</desc>
+                          <g
+                            fill="#242622"
+                            font-family="var(--font-text,system-ui),sans-serif"
+                            style="font-variant-numeric: tabular-nums"
+                          >
+                            <path
+                              d="M12 91.89L58.86 83.1L105.71 72.28L152.57 56.05L199.43 40.5L246.29 29L293.14 38.47L340 46.24V100H12Z"
+                              fill="#d4dad0"
+                            />
+                            <path
+                              d="M12 91.89L58.86 83.1L105.71 72.28L152.57 56.05L199.43 40.5L246.29 29L293.14 38.47L340 46.24"
+                              fill="none"
+                              stroke="#55795e"
+                              stroke-width="2.8"
+                              stroke-linejoin="round"
+                            />
+                            <circle cx="246.29" cy="29" r="3.8" fill="#55795e" />
+                            <text x="246.29" y="20" text-anchor="middle" font-size="13">210 m</text>
+                            <text x="12" y="128" text-anchor="start" font-size="13">24 m</text>
+                            <text x="340" y="128" text-anchor="end" font-size="13">159 m</text>
+                          </g>
+                        </svg>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </figure>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section
+        class="section own layout-work"
+        id="ridge-notebook"
+        data-own="ridge-notebook"
+        data-family="map-and-facts"
+        data-width="content"
+        aria-labelledby="ridge-notebook-title"
+      >
+        <div class="wrap">
+          <h2 id="ridge-notebook-title">The walk to Quarry Ridge</h2>
+          <p class="intro">
+            Footnote keeps your route, distance and field notes together when
+            the signal drops.
+          </p>
+          <figure class="stage">
+            <p>Example walk · Quarry Ridge</p>
+            <svg
+              viewBox="0 0 600 350"
+              role="img"
+              aria-label="Walking route between the old quarry and the ridge"
+            >
+              <rect width="600" height="350" fill="var(--surface)" />
+              <image
+                width="600"
+                height="350"
+                href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20preserveAspectRatio%3D%22none%22%3E%3Cdefs%3E%3Cpattern%20patternTransform%3D%22rotate(-18)%20scale(3.3)%22%20id%3D%22m11oem3m-marks%22%20patternUnits%3D%22userSpaceOnUse%22%20width%3D%2280%22%20height%3D%2280%22%3E%3Cpath%20d%3D%22M30.0%208.7L26.3%2010.0L25.0%2010.4L20.0%2012.6L15.7%2015.0L15.0%2015.5L10.8%2020.0L10.0%2022.0L9.0%2025.0L8.7%2030.0L9.4%2035.0L10.0%2037.3L10.6%2040.0L11.4%2045.0L11.7%2050.0L11.4%2055.0L11.2%2060.0L11.6%2065.0L14.8%2070.0L15.0%2070.1L20.0%2072.4L25.0%2073.2L30.0%2073.5L35.0%2073.8L40.0%2073.9L45.0%2073.8L50.0%2073.1L55.0%2071.0L56.6%2070.0L60.0%2067.9L63.8%2065.0L65.0%2064.0L69.0%2060.0L70.0%2058.4L71.7%2055.0L72.4%2050.0L71.6%2045.0L70.0%2041.8L69.0%2040.0L65.0%2035.4L64.5%2035.0L60.0%2030.9L58.9%2030.0L55.0%2026.1L54.0%2025.0L50.0%2020.0L50.0%2019.9L47.2%2015.0L45.0%2012.8L41.0%2010.0L40.0%209.5L35.0%208.4ZM30.0%2013.7L26.9%2015.0L25.0%2015.9L20.0%2019.3L19.1%2020.0L15.0%2024.7L14.8%2025.0L13.7%2030.0L14.3%2035.0L15.0%2038.1L15.5%2040.0L16.4%2045.0L16.3%2050.0L15.7%2055.0L15.3%2060.0L16.4%2065.0L20.0%2068.1L25.0%2069.6L28.4%2070.0L30.0%2070.2L35.0%2070.7L40.0%2071.0L45.0%2070.8L48.0%2070.0L50.0%2069.5L55.0%2066.8L57.4%2065.0L60.0%2062.6L62.9%2060.0L65.0%2057.6L66.9%2055.0L68.1%2050.0L66.9%2045.0L65.0%2042.3L63.0%2040.0L60.0%2037.3L57.3%2035.0L55.0%2033.0L51.9%2030.0L50.0%2028.0L47.4%2025.0L45.0%2021.9L43.4%2020.0L40.0%2016.1L38.1%2015.0L35.0%2013.5ZM30.0%2019.1L28.3%2020.0L25.0%2022.2L22.1%2025.0L20.0%2029.9L20.0%2030.0L20.0%2032.4L20.0%2035.0L21.0%2040.0L21.6%2045.0L21.2%2050.0L20.1%2055.0L20.0%2056.3L19.7%2060.0L20.0%2060.7L23.3%2065.0L25.0%2065.8L30.0%2066.9L35.0%2067.5L40.0%2067.9L45.0%2067.8L50.0%2066.3L52.0%2065.0L55.0%2062.6L57.8%2060.0L60.0%2057.0L61.8%2055.0L63.3%2050.0L61.6%2045.0L60.0%2043.2L57.3%2040.0L55.0%2038.0L52.0%2035.0L50.0%2033.1L47.0%2030.0L45.0%2027.7L42.4%2025.0L40.0%2022.3L36.4%2020.0L35.0%2019.0ZM30.0%2024.8L29.8%2025.0L26.0%2030.0L25.4%2035.0L26.0%2040.0L26.5%2045.0L26.1%2050.0L25.1%2055.0L25.8%2060.0L30.0%2062.7L35.0%2064.1L40.0%2064.8L45.0%2064.7L50.0%2062.8L53.3%2060.0L55.0%2058.0L57.3%2055.0L58.6%2050.0L56.8%2045.0L55.0%2042.9L52.7%2040.0L50.0%2037.4L47.7%2035.0L45.0%2032.2L42.6%2030.0L40.0%2027.3L36.1%2025.0L35.0%2024.2ZM35.0%2028.7L32.1%2030.0L30.0%2033.3L29.6%2035.0L29.8%2040.0L30.0%2041.7L30.3%2045.0L30.0%2050.0L30.0%2050.5L29.7%2055.0L30.0%2055.8L33.6%2060.0L35.0%2060.5L40.0%2061.6L45.0%2061.7L49.1%2060.0L50.0%2059.5L53.8%2055.0L55.0%2050.0L55.0%2050.0L55.0%2050.0L53.2%2045.0L50.0%2041.0L49.2%2040.0L45.0%2035.6L44.2%2035.0L40.0%2031.1L37.4%2030.0Z%22%20fill%3D%22none%22%20stroke%3D%22%23d1c8b7%22%20stroke-width%3D%22.95%22%2F%3E%3C%2Fpattern%3E%3CradialGradient%20id%3D%22m11oem3m-fall%22%3E%3Cstop%20stop-color%3D%22white%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22black%22%2F%3E%3C%2FradialGradient%3E%3Cmask%20id%3D%22m11oem3m-fade%22%3E%3Crect%20width%3D%22100%25%22%20height%3D%22100%25%22%20fill%3D%22url(%23m11oem3m-fall)%22%2F%3E%3C%2Fmask%3E%3C%2Fdefs%3E%3Crect%20width%3D%22100%25%22%20height%3D%22100%25%22%20fill%3D%22%23efe6d6%22%2F%3E%3Crect%20width%3D%22100%25%22%20height%3D%22100%25%22%20fill%3D%22url(%23m11oem3m-marks)%22%20%2F%3E%3C%2Fsvg%3E"
+              />
+              <path
+                d="M40 260L125 241 163 206 204 215 231 168 278 176 304 130 401 92 428 104 540 49"
+                fill="none"
+                stroke="var(--accent)"
+                stroke-width="6"
+              />
+              <g fill="var(--ink)">
+                <circle cx="40" cy="260" r="7" />
+                <circle cx="540" cy="49" r="7" />
+              </g>
+              <g fill="var(--ink)" font-family="sans-serif" font-size="19">
+                <text x="35" y="292">Quarry gate</text>
+                <text x="224" y="145">Beech hollow</text>
+                <text x="436" y="32">Ridge path</text>
+              </g>
+              <path
+                d="M310 130l-18 -13 5 -8"
+                fill="none"
+                stroke="var(--accent)"
+                stroke-width="2"
+              />
+            </svg>
+          </figure>
+          <dl class="trio">
+            <div class="line">
+              <dt>Distance</dt>
+              <dd class="big">6.4 km</dd>
+            </div>
+            <div class="line">
+              <dt>Climb</dt>
+              <dd class="big">210 m</dd>
+            </div>
+            <div class="line">
+              <dt>On foot</dt>
+              <dd class="big">1 h 45 min</dd>
+            </div>
+          </dl>
+        </div>
+      </section>
+      <section
+        class="section own layout-work"
+        id="walk-extract"
+        data-own="walk-extract"
+        data-family="single-quote"
+        data-width="narrow"
+        aria-labelledby="walk-extract-title"
+      >
+        <div class="wrap">
+          <div class="reading-column">
+            <svg class="gate-sketch" viewBox="0 0 640 320" role="img" aria-label="Grass trail beside the locked quarry gate"><rect width="640" height="320" fill="#d7ecbe"/><path d="M0 150Q95 109 202 122T407 76T640 66V320H0" fill="#b5d49c"/><path d="M0 207Q96 156 220 188T439 133T640 133V320H0" fill="#8fb885"/><path d="M250 320Q441 221 414 177L391 144Q431 182 467 193T410 264L359 320" fill="#e9e2bc"/><g fill="none" stroke="#365f47" stroke-width="6"><path d="M125 258V149m218 83V133M130 166l207-18v60l-207 28zm9 7 189 28m-107-37v59m-86-5 72-49"/></g><path fill="#416c50" d="m20 176 30-79 29 73zm42-3 24-61 25 60zm430-36 21-51 22 52zm20 5 38-89 37 91z"/></svg>
+            <h2 id="walk-extract-title">A note worth finding again</h2>
+            <p class="intro">From the example notebook for Quarry Ridge.</p>
+            <blockquote class="walk-quote">
+              “At the fork above the quarry, take the grass path. The gravel
+              track ends at a locked gate.”
+              <footer>Upper path · 10:18</footer>
+            </blockquote>
+          </div>
+        </div>
+      </section>
+      <section
+        class="section own layout-work"
+        id="trail-editions"
+        data-own="trail-editions"
+        data-family="photo-gallery"
+        data-width="content"
+        aria-labelledby="trail-editions-title"
+      >
+        <div class="wrap">
+          <h2 id="trail-editions-title">Three walks for a change of season</h2>
+          <p class="intro">
+            Keep a short route on hand for the first frost, a clear autumn
+            afternoon or a day under cloud.
+          </p>
+          <div class="trio trail-plates">
+            <article>
+              <header class="plate-label">
+                <strong>First frost</strong> · 4.1 km
+              </header>
+              <img
+                src="../layout/img/photo-559.jpg"
+                alt="Snow-covered lane lined with bare frosted trees"
+                width="960"
+                height="640"
+              />
+            </article>
+            <article>
+              <header class="plate-label">
+                <strong>Beech hollow</strong> · 6.4 km
+              </header>
+              <img
+                src="../layout/img/photo-d534.jpg"
+                alt="Tree-lined forest lane under an arch of golden autumn beeches, with soft mist and leaves on the road"
+                width="960"
+                height="640"
+              />
+            </article>
+            <article>
+              <header class="plate-label">
+                <strong>High pass</strong> · 8.2 km
+              </header>
+              <img
+                src="../layout/img/photo-465.jpg"
+                alt="Dark rocky peak emerging from thick white cloud"
+                width="960"
+                height="640"
+              />
+            </article>
+          </div>
+        </div>
+      </section>
+      <section
+        class="section own layout-work"
+        id="field-observations"
+        data-own="field-observations"
+        data-family="timeline"
+        data-width="narrow"
+        aria-labelledby="field-observations-title"
+      >
+        <div class="wrap">
+          <div class="reading-column">
+            <h2 id="field-observations-title">Notes from the ridge</h2>
+            <p class="intro">
+              Three entries from one walk, in the order they were recorded.
+            </p>
+            <ol class="walklog">
+              <li>
+                <time>09:12</time>
+                <div>
+                  <h3>Old quarry</h3>
+                  <p>The track climbs beyond the stone gate.</p>
+                </div>
+              </li>
+              <li>
+                <time>09:46</time>
+                <div>
+                  <h3>Beech hollow</h3>
+                  <p>Wet leaves cover the turn just below the ridge.</p>
+                </div>
+              </li>
+              <li>
+                <time>10:18</time>
+                <div>
+                  <h3>Upper path</h3>
+                  <p>The view opens to the south at the second stile.</p>
+                </div>
+              </li>
+            </ol>
+          </div>
+        </div>
+      </section>
+      <section
+        class="section own"
+        id="story"
+        data-family="distance-scale"
+        data-width="content"
+        data-own="scale"
+        aria-labelledby="scale-title"
+      >
+        <div class="wrap">
+          <h2 id="scale-title">Where the ridge begins</h2>
+          <p class="t-lead measure">
+            The steepest stretch starts beyond Beech hollow. These distances are
+            measured from the quarry gate.
+          </p>
+          <article
+            class="thermometer"
+            data-chart
+            data-assumed
+            aria-label="Route landmarks over 6.4 kilometres"
+          >
+            <header class="plate-label">
+              Distances along the example Quarry Ridge walk.
+            </header>
+            <div class="ruler">
+              <svg
+                viewBox="0 0 100 15"
+                preserveAspectRatio="none"
+                aria-hidden="true"
+              >
+                <path d="M0 0h100" />
+                <path d="M0 0v13" />
+                <path d="M5 0v5" />
+                <path d="M10 0v5" />
+                <path d="M15 0v5" />
+                <path d="M20 0v5" />
+                <path d="M25 0v13" />
+                <path d="M30 0v5" />
+                <path d="M35 0v5" />
+                <path d="M40 0v5" />
+                <path d="M45 0v5" />
+                <path d="M50 0v13" />
+                <path d="M55 0v5" />
+                <path d="M60 0v5" />
+                <path d="M65 0v5" />
+                <path d="M70 0v5" />
+                <path d="M75 0v13" />
+                <path d="M80 0v5" />
+                <path d="M85 0v5" />
+                <path d="M90 0v5" />
+                <path d="M95 0v5" />
+                <path d="M100 0v13" />
+              </svg>
+            </div>
+            <ol class="points">
+              <li><strong>0 km</strong><span>Quarry gate</span></li>
+              <li><strong>1.6 km</strong><span>Beech hollow</span></li>
+              <li><strong>3.2 km</strong><span>Upper stile</span></li>
+              <li><strong>4.8 km</strong><span>Grass fork</span></li>
+              <li><strong>6.4 km</strong><span>Ridge path</span></li>
+            </ol>
+          </article>
+        </div>
+      </section>
+      <section
+        class="section own layout-work"
+        id="walk-export"
+        data-own="walk-export"
+        data-family="feature-grid"
+        data-width="content"
+        aria-labelledby="walk-export-title"
+      >
+        <div class="wrap">
+          <h2 id="walk-export-title">Take the walk home</h2>
+          <p class="intro">
+            Save the part of your notebook you need for the next walk.
+          </p>
+          <div class="trio">
+            <article class="line">
+              <div class="paper-file">
+                <svg
+                  viewBox="0 0 600 350"
+                  role="img"
+                  aria-label="Walking route between the old quarry and the ridge"
+                >
+                  <rect width="600" height="350" fill="var(--surface)" />
+                  <g fill="none" stroke="var(--muted)" opacity=".32">
+                    <path d="M-210 350Q290 160 110 -16" />
+                    <path d="M-189 350Q296 160 132 -16" />
+                    <path d="M-168 350Q302 160 154 -16" />
+                    <path d="M-147 350Q308 160 176 -16" />
+                    <path d="M-126 350Q314 160 198 -16" />
+                    <path d="M-105 350Q320 160 220 -16" />
+                    <path d="M-84 350Q326 160 242 -16" />
+                    <path d="M-63 350Q332 160 264 -16" />
+                    <path d="M-42 350Q338 160 286 -16" />
+                    <path d="M-21 350Q344 160 308 -16" />
+                    <path d="M0 350Q350 160 330 -16" />
+                    <path d="M21 350Q356 160 352 -16" />
+                    <path d="M42 350Q362 160 374 -16" />
+                    <path d="M63 350Q368 160 396 -16" />
+                    <path d="M84 350Q374 160 418 -16" />
+                    <path d="M105 350Q380 160 440 -16" />
+                    <path d="M126 350Q386 160 462 -16" />
+                    <path d="M147 350Q392 160 484 -16" />
+                    <path d="M168 350Q398 160 506 -16" />
+                    <path d="M189 350Q404 160 528 -16" />
+                  </g>
+                  <path
+                    d="M40 260L125 241 163 206 204 215 231 168 278 176 304 130 401 92 428 104 540 49"
+                    fill="none"
+                    stroke="var(--accent)"
+                    stroke-width="6"
+                  />
+                  <g fill="var(--ink)">
+                    <circle cx="40" cy="260" r="7" />
+                    <circle cx="540" cy="49" r="7" />
+                  </g></svg
+                ><span>GPX</span>
+              </div>
+              <h3>Route track</h3>
+              <p>Open the path in your mapping app.</p>
+            </article>
+            <article class="line">
+              <div class="paper-file">
+                <svg viewBox="0 0 100 64" aria-hidden="true">
+                  <path
+                    d="M12 14h70M12 26h57M12 38h64M12 50h47"
+                    stroke="currentColor"
+                    stroke-width="2"
+                  /></svg
+                ><span>PDF</span>
+              </div>
+              <h3>Field sheet</h3>
+              <p>Print the route and the notes in walking order.</p>
+            </article>
+            <article class="line">
+              <div class="paper-file">
+                <svg viewBox="0 0 100 64" aria-hidden="true">
+                  <text
+                    x="8"
+                    y="46"
+                    fill="currentColor"
+                    font-family="Georgia"
+                    font-size="40"
+                  >
+                    Aa
+                  </text></svg
+                ><span>TXT</span>
+              </div>
+              <h3>Plain text</h3>
+              <p>Keep a searchable copy of every entry.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+      <section
+        class="section own layout-work"
+        id="proof"
+        data-own="proof"
+        data-family="evidence"
+        data-width="narrow"
+        aria-labelledby="proof-title"
+      >
+        <div class="wrap">
+          <div class="reading-column">
+            <h2 id="proof-title">Carry the important turn</h2>
+            <p class="intro">
+              The route card keeps the fork, distance and return point on one
+              printable sheet.
+            </p>
+            <div class="stage">
+              <svg
+                viewBox="0 0 360 145"
+                role="img"
+                aria-label="Fork diagram showing the grass path turning left and the gravel track ending at a gate"
+              >
+                <path
+                  d="M194 134l-1-61 54-47"
+                  stroke="#aea490"
+                  stroke-width="4"
+                  fill="none"
+                />
+                <path
+                  d="M194 134l-1-61-80-48"
+                  stroke="var(--accent)"
+                  stroke-width="6"
+                  fill="none"
+                />
+                <path
+                  d="M231 23l20 21m-14-26 20 21"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                />
+                <text x="10" y="28" font-size="15">Grass path</text>
+                <text x="262" y="29" font-size="15">Gate</text>
+                <circle cx="194" cy="128" r="6" fill="currentColor" />
+              </svg>
+              <div class="line">Quarry Ridge · upper fork</div>
+              <p>Grass path uphill · gravel track closed</p>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section
+        class="section layout-work ref-close"
+        id="close"
+        data-family="closing-action"
+        data-width="narrow"
+      >
+        <div class="wrap">
+          <div class="reading-column">
+            <h2>Pocket the quarry walk</h2>
+            <p class="intro">Save the route notes before leaving home.</p>
+            <a
+              class="btn"
+              download="quarry-walk.txt"
+              href="data:text/plain;charset=utf-8,Quarry%20Ridge%20%E2%80%94%206.4%20km%2C%20210%20m%20climb.%20Start%20at%20the%20old%20quarry%20gate.%20Take%20the%20grass%20path%20at%20the%20fork.%20Return%20on%20the%20upper%20path."
+              ><svg aria-hidden="true" width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M3 7l7-3 7 3 6-3v16l-6 3-7-3-7 3zm7-3v16m7-13v16"/></svg>Save the field notes</a
+            >
+          </div>
+
+        </div>
+      </section>
+    </main>
+    <footer class="ref-foot closing">
+      <div class="wrap">
+        <strong>Footnote</strong>
+        <div class="closing__links foot-groups">
+          <nav aria-label="Explore">
+            <strong>Explore</strong><a href="#ridge-notebook">Quarry Ridge</a
+            ><a href="#walk-extract">Field note</a
+            ><a href="#trail-editions">Seasonal walks</a>
+          </nav>
+          <nav aria-label="Details">
+            <strong>Details</strong
+            ><a href="#field-observations">Walking diary</a
+            ><a href="#story">Route distances</a
+            ><a href="#walk-export">Export formats</a>
+          </nav>
+          <nav aria-label="Resources">
+            <strong>Resources</strong><a href="#proof">Route card</a
+            ><a href="#close">Save the walk</a>
+          </nav>
+          <small class="credit-line"
+            >Photography · Tony Webster from Minneapolis, Minnesota, United
+            States, Ali Inay, Dietmar Rabich, Paula Vermeulen</small
+          >
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

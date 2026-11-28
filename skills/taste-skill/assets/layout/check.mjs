@@ -6,8 +6,12 @@
     node <skill>/assets/layout/check.mjs --url <url or file> --profile <own chrome dir>
          [--sizes 1440x900,1024x768,820x1180,768x1024,390x844] [--shots <dir>] [--root <dir>] [--json]
 
-  --shots writes, per size, the first screen (first-<w>.png) and every section framed as the check
-  frames it (screen-<w>-<n>.png): the shot a reviewer takes of one section, to look at.
+  After the layout rules it runs the finish checks (layout-check.js lyFinish: empty-band, blank-screen,
+  placeholder, moment-target, moment-hidden, entrance-heavy, reveal-heavy, hover-shift, the repeats; --no-finish skips them)
+  and lists every console error and every file that failed to load as console-error. A finding with
+  sev "WARN" is listed and never counts.
+  --shots writes, per size, the first screen (first-<w>.png) and a screen from each section's top
+  (screen-<w>-<n>.png): the shot a reviewer takes of one section, to look at.
   Then, once per size, it lengthens the hero's h1 to its type's longest headline (heroes.json
   h1.maxChars, with words from the lead) and checks again: the hero must still be one screen
   (hero-maxchars) and the h1 within its lines at 1440 and 390 (hero-lines). On a page in a language that
@@ -26,6 +30,7 @@ import os from 'node:os';
 import http from 'node:http';
 import { spawn, execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import {partFixture,inspectParts} from '../../scripts/part-fixtures.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const args = process.argv.slice(2);
@@ -49,12 +54,17 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 const chrome = [process.env.CHROME_PATH, 'C:/Program Files/Google/Chrome/Application/chrome.exe', 'C:/Program Files (x86)/Google/Chrome/Application/chrome.exe',
   '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', '/usr/bin/google-chrome', '/usr/bin/chromium'].find(p => p && fs.existsSync(p));
 if (!chrome) { console.error('no Chrome found (set CHROME_PATH)'); process.exit(2); }
+const catalogue = JSON.parse(fs.readFileSync(path.join(here,'../moments/index.json'),'utf8')).moments.map(({id,text})=>({id,text}));
 const src = fs.readFileSync(path.join(here, 'layout-check.js'), 'utf8');
 // a page file is served from its folder (or --root) over http on 127.0.0.1 (5770-5779), never opened from file://
 let url = target, server = null;
+let kitDemo = !!opt('kit-demo');
 if (!/^https?:\/\//i.test(target)) {
   let file = path.resolve(/^file:/i.test(target) ? fileURLToPath(target) : target);
   if (fs.existsSync(file) && fs.statSync(file).isDirectory()) file = path.join(file, 'index.html');
+  const assetsRoot = path.resolve(here, '..');
+  const pagePath = path.relative(assetsRoot, file);
+  kitDemo ||= !pagePath.startsWith('..' + path.sep) && !path.isAbsolute(pagePath);
   if (!fs.existsSync(file)) { console.error(`check: no page at ${file}`); process.exit(2); }
   // serve from high enough that the page's ../ references resolve
   const ups = Math.max(0, ...[...fs.readFileSync(file, 'utf8').matchAll(/(?:(?:src|href)\s*=\s*|\bfrom\s*|\bimport\s*\(?\s*|url\(\s*)["']?((?:\.\.\/)+)/g)].map(m => m[1].length / 3));
@@ -87,6 +97,8 @@ const STRESS = String.raw`(async (maxChars) => {
   const src = doc.querySelector('main > section h1'); if (!src) return null;
   const words = (document.querySelector('main > section .hero__lead')?.textContent || 'what the company makes and sells every day').replace(/[^\p{L}\s]/gu, ' ').split(/\s+/).filter(w => w.length > 2).map(w => w.toLowerCase());
   const len = () => src.textContent.replace(/\s+/g, ' ').trim().length;
+  const authored = len();
+  if (authored >= maxChars) return { authored, chars: authored, changed: false };
   const tw = doc.createTreeWalker(src, NodeFilter.SHOW_TEXT); let last = null;
   for (let n = tw.nextNode(); n; n = tw.nextNode()) if (n.textContent.trim() && !n.parentElement.closest('.ly-word, .ly-pic, .ly-mark')) last = n;
   if (!last || !words.length) return null;
@@ -99,10 +111,11 @@ const STRESS = String.raw`(async (maxChars) => {
     if (room < 2) break;
     last.textContent = last.textContent.replace(/\s*$/, '') + ' ' + w.slice(0, room) + (/\s$/.test(last.textContent) ? ' ' : '');
   }
+  if (len() === authored) return { authored, chars: authored, changed: false };
   h1.removeAttribute('data-ly-letters'); h1.classList.remove('ly-locked', 'ly-letters');
   h1.innerHTML = src.innerHTML;
   await new Promise(r => requestAnimationFrame(() => setTimeout(r, 300)));
-  return { chars: len(), text: h1.textContent.replace(/\s+/g, ' ').trim() };
+  return { authored, chars: len(), changed: true };
 })`;
 
 const profile = inProject(profileArg, 'layout-check');
@@ -132,22 +145,98 @@ try {
   const { result: { sessionId } } = await send('Target.attachToTarget', { targetId, flatten: true });
   const S = async (m, p) => { const r = await send(m, p, sessionId); if (r.error) throw new Error(`${m}: ${r.error.message}`); return r.result; };
   const ev = async x => { const r = await S('Runtime.evaluate', { expression: x, awaitPromise: true, returnByValue: true }); if (r.exceptionDetails) throw new Error(r.exceptionDetails.exception?.description || r.exceptionDetails.text); return r.result.value; };
+  // console-error: an uncaught error, a console.error, or a file that failed to load (a script, a module, a picture)
   const errors = [];
-  subs.push(m => { if (m.method === 'Runtime.exceptionThrown') errors.push((m.params.exceptionDetails.exception?.description || m.params.exceptionDetails.text).split('\n')[0]); });
-  await S('Page.enable'); await S('Runtime.enable');
+  const IGNORE = /favicon\.ico|apple-touch-icon/i;
+  subs.push(m => {
+    if (m.method === 'Runtime.exceptionThrown') errors.push((m.params.exceptionDetails.exception?.description || m.params.exceptionDetails.text).split('\n')[0]);
+    else if (m.method === 'Runtime.consoleAPICalled' && m.params.type === 'error') errors.push('console.error: ' + (m.params.args || []).map(a => a.value ?? a.description ?? '').join(' ').split('\n')[0]);
+    else if (m.method === 'Log.entryAdded' && m.params.entry.level === 'error' && !IGNORE.test(m.params.entry.url || '')) errors.push(`${m.params.entry.text.split('\n')[0]}${m.params.entry.url ? ' (' + m.params.entry.url.replace(/^https?:\/\/127\.0\.0\.1:\d+\//, '') + ')' : ''}`);
+  });
+  await S('Page.enable'); await S('Runtime.enable'); await S('Log.enable');
+  const motionAudit = fs.readFileSync(path.join(here, 'motion-audit.js'), 'utf8');
+  await S('Page.addScriptToEvaluateOnNewDocument', {source: motionAudit});
   const snap = async file => { const { data } = await S('Page.captureScreenshot', { format: 'png' }); fs.writeFileSync(file, Buffer.from(data, 'base64')); };
   for (const [W, H] of sizes) {
     await S('Emulation.setDeviceMetricsOverride', { width: W, height: H, deviceScaleFactor: 1, mobile: W < 600 });
+    let still = [], resting = {};
+    if (opt('still')) {
+      await S('Emulation.setScriptExecutionDisabled', {value:true});
+      const ready = new Promise(r => subs.push(m => { if (m.method === 'Page.loadEventFired') r(); }));
+      await S('Page.navigate', {url});
+      await Promise.race([ready,sleep(20000)]);
+      still = await ev(src + '\n;window.lyRules.still()');
+      resting = await ev('window.lyRules.counters(true,false)');
+      await S('Emulation.setScriptExecutionDisabled', {value:false});
+    }
     const loaded = new Promise(r => subs.push(m => { if (m.method === 'Page.loadEventFired') r(); }));
     await S('Page.navigate', { url });
     await Promise.race([loaded, sleep(20000)]);
-    await ev(`new Promise(r => { const t = performance.now(); (function w() { if (document.documentElement.dataset.ready || performance.now() - t > 5000) r(); else setTimeout(w, 50); })(); })`);
+    const specimen = partFixture(target);
+    if (!specimen) await ev(`new Promise(r => { const t = performance.now(); (function w() { if (document.documentElement.dataset.ready || performance.now() - t > 5000) r(); else setTimeout(w, 50); })(); })`);
     await ev('document.fonts ? document.fonts.ready.then(() => 1) : 1');
     await sleep(900);
-    const res = await ev(src + '\n;window.lyCheck()');
+    const res = specimen ? {sections:[],findings:await ev('('+inspectParts.toString()+')()')} : await ev(src + '\n;window.lyCheck()');
+    res.findings.push(...still);
     res.size = `${W}x${H}`;
     res.overflowX = await ev('document.documentElement.scrollWidth > document.documentElement.clientWidth');
     if (res.overflowX) res.findings.push({ rule: 'overflow-x', where: 'page', detail: 'the page scrolls sideways' });
+    // the finish checks (layout-check.js lyFinish): they scroll, so they run before the shots and the stress
+    if (!specimen && !opt('no-finish')) {
+      await ev(`new Promise(r => { const t = performance.now(); (function w() { if (document.documentElement.dataset.momentsReady || !document.querySelector('[data-moment]') || performance.now() - t > 4000) r(); else setTimeout(w, 50); })(); })`);
+      // Visit the beginning of each section before the layout checks. Even a well-filled page
+      // must exercise its scroll-triggered code; lyFinish only scrolls to suspected blank areas.
+      await ev(`(async () => {
+        for (const section of document.querySelectorAll('main > section, main > .section')) {
+          const top = section.getBoundingClientRect().top + scrollY;
+          scrollTo({top: Math.max(0, top - innerHeight / 3), behavior:'instant'});
+          await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+          await new Promise(r => setTimeout(r, 60));
+        }
+        scrollTo({top:0, behavior:'instant'});
+        await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+      })()`);
+      try { res.findings.push(...await ev(`window.lyFinish(${JSON.stringify({ catalogue })})`)); } catch (e) { res.findings.push({ rule: 'finish-check', where: 'page', detail: `the finish checks could not run: ${e.message.split('\n')[0]}`, fix: 'fix the page error it names' }); }
+      await ev('scrollTo(0, 0)'); await sleep(300);
+    }
+    if (opt('still')) {
+      const changed=await ev('window.lyRules.changedCounters('+JSON.stringify(resting)+',window.lyRules.counters(true))');
+      res.findings.push(...changed.filter(f => !still.some(s=>s.rule===f.rule && s.where===f.where && /counter/.test(s.detail))));
+    }
+    const errFix = e => /import\.meta|import statement|export|Unexpected token/i.test(e) ? 'a module loaded as a classic script: load it once, as <script type="module" src="assets/system.js"></script> (the starter\'s last lines), and delete the other <script> for it'
+      : /Failed to load resource|404|ERR_/i.test(e) ? 'the page names a file that does not load: fix the path, or take the reference out'
+      : 'fix the error in the page\'s own script (the kit\'s files load clean on the starter)';
+    for (const e of errors) res.findings.push({ rule: 'console-error', where: e.slice(0, 110), detail: 'an error on load', fix: errFix(e) });
+    errors.length = 0;
+    if (W >= 1024) {
+      // Compare the same control and its visible icon on either side of a real pointer hover.
+      const signature = `(() => {
+        const control = document.querySelector('main .btn, main button, main [role="button"]');
+        if (!control) return null;
+        const r = control.getBoundingClientRect(), x = r.left+r.width/2, y = r.top+r.height/2;
+        if (x < 0 || y < 0 || x >= innerWidth || y >= innerHeight || !control.contains(document.elementFromPoint(x,y))) return null;
+        const nodes = [control,...control.querySelectorAll('svg,svg path,img,.icon,span')];
+        const geometry = nodes.flatMap(el => [null,'::before','::after'].map(pseudo => {
+          const cs = getComputedStyle(el,pseudo);
+          if (pseudo && parseFloat(cs.height) <= 3 && parseFloat(cs.width) > 3) return '';
+          return [cs.transform,cs.translate,cs.rotate,cs.scale].join(' ');
+        })).join('|');
+        return { x,y, geometry, open: control.getAttribute('aria-expanded') === 'true', name: control.id || control.textContent.trim().slice(0,50) };
+      })()`;
+      await S('Input.dispatchMouseEvent',{type:'mouseMoved',x:0,y:0});
+      await sleep(180);
+      const before = await ev(signature);
+      if (before) {
+        await S('Input.dispatchMouseEvent',{type:'mouseMoved',x:before.x,y:before.y});
+        await sleep(220);
+        const after = await ev(signature);
+        if (after && !after.open && before.geometry !== after.geometry) res.findings.push({
+          rule:'hover-shift', where:before.name, detail:'The control or its icon moves on hover.', sev:'WARN'
+        });
+        await S('Input.dispatchMouseEvent',{type:'mouseMoved',x:0,y:0});
+      }
+    }
+    res.findings.push(...await ev('window.readMotionAudit()'));
     report.push(res);
     if (shots && shots !== true) {
       fs.mkdirSync(shots, { recursive: true });
@@ -157,20 +246,49 @@ try {
       for (let k = 1; k < frames.length; k++) { await ev(`scrollTo(0, ${frames[k]})`); await sleep(700); await snap(path.join(shots, `screen-${W}-${k}.png`)); }
       await ev('scrollTo(0, 0)');
     }
+    const id = await ev(`(document.querySelector('main > section')?.className.match(/hero--([a-z]+)/) || [])[1] || ''`);
+    const h = heroes.find(x => x.id === id);
+    const authored = await ev("document.querySelector('main h1')?.innerText.trim() || ''");
+    const lines = res.hero?.h1?.lines;
+    const limit = h && (W >= 1400 ? (authored.length <= 45 ? 2 : Math.max(3,h.h1.lines[0])) : W <= 420 ? h.h1.lines[1] : null);
+    if (limit && lines > limit) res.findings.push({ sev:kitDemo ? 'FAIL' : 'WARN', rule:'hero-lines', where:'section.hero h1', detail:'“'+authored+'” wraps to '+lines+' lines at '+W+'px against a limit of '+limit+', so widen the headline column.' });
     if (!opt('no-stress')) {
-      const id = await ev(`(document.querySelector('main > section')?.className.match(/hero--([a-z]+)/) || [])[1] || ''`);
-      const h = heroes.find(x => x.id === id);
-      if (h) {
+      // an h1 set as lettering is the name itself (references/expressive.md): no test headline stands in for it
+      const lettering = await ev(`!!document.querySelector('main > section h1[data-lettering], main > section h1 > [data-lettering]')`);
+      if (h && !lettering) {
         const st = await ev(`${STRESS}(${h.h1.maxChars})`);
         if (st) {
-          const again = await ev(src + '\n;window.lyCheck()');
-          const lines = again.hero?.h1?.lines ?? 0, allowed = W >= 1400 ? h.h1.lines[0] : W <= 420 ? h.h1.lines[1] : null;
-          res.stress = { hero: id, maxChars: h.h1.maxChars, chars: st.chars, lines, height: again.hero?.height };
-          for (const f of again.findings.filter(f => f.rule === 'hero-fold')) res.findings.push({ rule: 'hero-maxchars', where: f.where, detail: `with a ${st.chars}-character h1 (heroes.json maxChars): ${f.detail}` });
-          if (allowed && lines > allowed) res.findings.push({ rule: 'hero-lines', where: 'section.hero h1', detail: `the check fills the h1 to ${st.chars} characters (this hero's maxChars in heroes.json), not the page's own: it takes ${lines} lines at ${W}, ${allowed} at most` });
-          if (await ev('document.documentElement.scrollWidth > document.documentElement.clientWidth')) res.findings.push({ rule: 'hero-maxchars', where: 'page', detail: `with a ${st.chars}-character h1 the page scrolls sideways` });
+          const sev = kitDemo ? 'FAIL' : 'WARN';
+          const again = st.changed ? await ev(src + '\n;window.lyCheck()') : res;
+          const lines = again.hero?.h1?.lines ?? 0;
+          res.stress = { hero: id, maxChars: h.h1.maxChars, authored: st.authored, changed: st.changed, chars: st.chars, lines, height: again.hero?.height };
+          const sameFold = f => res.findings.some(old => old.rule === f.rule && old.where === f.where && old.detail === f.detail);
+          for (const f of again.findings.filter(f => st.changed && f.rule === 'hero-fold' && !sameFold(f))) res.findings.push({ sev, rule: 'hero-maxchars', where: f.where, detail: `With a test headline of ${st.chars} characters, ${f.detail[0].toLowerCase() + f.detail.slice(1)}` });
+
+          const overflow = st.changed && !res.overflowX ? await ev('document.documentElement.scrollWidth - document.documentElement.clientWidth') : 0;
+          if (overflow > 0) res.findings.push({ sev, rule: 'hero-maxchars', where: 'page', detail: `The ${st.chars}-character test headline adds ${overflow}px of horizontal scroll where 0px is allowed, so let long words wrap.` });
         }
       }
+    }
+    if (kitDemo && await ev("!!document.querySelector('.ex-flip > summary')")) {
+      const card = "document.querySelector('.ex-flip')";
+      const reverseVisible = card + ".open && " + card + ".querySelector('.ex-back').getClientRects().length > 0";
+      await ev(card + ".open = false; " + card + ".querySelector('summary').focus()");
+      await S('Input.dispatchKeyEvent', {type:'keyDown',key:'Enter',code:'Enter',text:'\r',windowsVirtualKeyCode:13});
+      await S('Input.dispatchKeyEvent', {type:'keyUp',key:'Enter',code:'Enter',windowsVirtualKeyCode:13});
+      const opened = await ev(reverseVisible);
+      const point = await ev(`(() => {
+        const summary = ${card}.querySelector('summary');
+        summary.scrollIntoView({block:'center', behavior:'instant'});
+        const r = summary.getBoundingClientRect();
+        return {x:r.left + r.width / 2, y:r.top + r.height / 2};
+      })()`);
+      for (const type of ['mousePressed', 'mouseReleased']) {
+        await S('Input.dispatchMouseEvent', {type, ...point, button:'left', clickCount:1});
+      }
+      const closed = await ev("!" + card + ".open");
+      if (!opened || !closed) res.findings.push({rule:'collectible-flip',where:'.ex-flip',detail:'Enter should reveal the card back and a click should return to its front.'});
+      res.collectible = {keyboardOpened:opened,clickClosed:closed};
     }
     if (errors.length) { res.errors = [...errors]; errors.length = 0; }
   }
@@ -189,11 +307,11 @@ else for (const r of report) {
   console.log(`\n${r.size}  lines x ${r.L} and ${r.R}, nav ${r.nav}px, one screen ${r.screen}px`);
   if (r.hero) { const h = r.hero, b = v => v ? `${v.w}x${v.h} at ${v.x},${v.y}` : '-';
     console.log(`  hero ${h.height} tall; h1 ${h.h1 ? `${h.h1.size}px/${h.h1.leading}, ${h.h1.lines} lines, ${b(h.h1)}` : '-'}; lead ${h.lead ? `${h.lead.size}/${h.lead.lineHeight}, ${h.lead.lines} lines, ${h.lead.w} wide` : '-'}; buttons ${h.buttons ? `${h.buttons.n} x ${h.buttons.h}` : '-'}; visual ${b(h.visual)}`); }
-  if (r.stress) console.log(`  stress: ${r.stress.hero} h1 at ${r.stress.chars} of ${r.stress.maxChars} characters takes ${r.stress.lines} lines, hero ${r.stress.height} tall`);
+  if (r.stress) console.log(`  stress: ${r.stress.hero} authored ${r.stress.authored} / budget ${r.stress.maxChars}, ${r.stress.changed ? r.stress.chars + " characters tested" : "no text added"}; title takes ${r.stress.lines} lines, hero ${r.stress.height} tall`);
   for (const s of r.sections) console.log(`  section ${s.where.slice(0, 60).padEnd(60)} y ${String(s.top).padStart(5)}  h ${String(s.height).padStart(5)}  content ${s.content}`);
   if (!r.findings.length) console.log('  no findings');
-  for (const f of r.findings) console.log(`  ${f.rule.padEnd(16)} ${f.where.slice(0, 70)}: ${f.detail}`);
+  for (const f of r.findings) console.log(`  ${(f.sev === 'WARN' ? 'WARN ' : '') + f.rule.padEnd(16)} ${f.where.slice(0, 70)}: ${f.detail}${f.fix ? `\n  ${''.padEnd(16)} fix: ${f.fix}` : ''}`);
   if (r.errors) for (const e of r.errors) console.log(`  page error: ${e}`);
 }
-const n = report.reduce((a, r) => a + r.findings.length, 0);
+const n = report.reduce((a, r) => a + r.findings.filter(f => f.sev !== 'WARN').length, 0);
 process.exit(failed ? 2 : n ? 1 : 0);
